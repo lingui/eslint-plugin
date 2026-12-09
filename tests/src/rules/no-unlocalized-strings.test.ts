@@ -1,5 +1,6 @@
 import { rule, name, Option } from '../../../src/rules/no-unlocalized-strings'
 import { RuleTester } from '@typescript-eslint/rule-tester'
+import * as path from 'path'
 
 const ruleTester = new RuleTester({
   languageOptions: {
@@ -18,6 +19,15 @@ const defaultError = [{ messageId: 'default' }]
 const jsxTextError = [{ messageId: 'forJsxText' }]
 const upperCaseRegex = '^[A-Z_-]+$'
 const ignoreUpperCaseName = { ignoreNames: [{ regex: { pattern: upperCaseRegex } }] }
+// Optional parameters and props only add `undefined` to their type with
+// strictNullChecks, which the default project leaves off.
+const strictNullChecks = {
+  parserOptions: {
+    project: './tsconfig.strictNullChecks.json',
+    projectService: false,
+    tsconfigRootDir: path.join(__dirname, '../../fixtures'),
+  },
+}
 
 ruleTester.run(name, rule, {
   valid: [
@@ -189,6 +199,43 @@ ruleTester.run(name, rule, {
         }
       `,
       options: [{ useTsTypes: true }],
+    },
+    {
+      name: 'allows string literal union that also accepts numbers',
+      code: 'function setPosition(position: number | "static") {} setPosition("static");',
+      options: [{ useTsTypes: true }],
+    },
+    {
+      name: 'allows string literal union that also accepts booleans',
+      code: 'function setPrefetch(prefetch: false | "intent") {} setPrefetch("intent");',
+      options: [{ useTsTypes: true }],
+    },
+    {
+      name: 'allows string literal union in an optional parameter',
+      code: 'function open(mode?: "dialog" | "page") {} open("dialog");',
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
+    },
+    {
+      name: 'allows string literal union that also accepts null',
+      code: 'function open(mode: "dialog" | "page" | null) {} open("dialog");',
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
+    },
+    {
+      name: 'allows string literal union in an optional JSX prop',
+      code: `
+        function Badge(props: { tone?: "default" | "destructive" }) { return null }
+        const badge = <Badge tone="destructive" />;
+      `,
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
+    },
+    {
+      name: 'allows string literal union in an optional object property',
+      code: 'const options: { mode?: "light" | "dark" } = { mode: "dark" };',
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
     },
     {
       name: 'allows assignment to ignored member expression',
@@ -579,6 +626,26 @@ ruleTester.run(name, rule, {
       `,
       options: [{ useTsTypes: true }],
       errors: [{ messageId: 'default' }],
+    },
+    {
+      name: 'requires translation when the union accepts any string',
+      code: 'function setLabel(label: string | number) {} setLabel("Save changes");',
+      options: [{ useTsTypes: true }],
+      errors: defaultError,
+    },
+    {
+      name: 'requires translation when the optional parameter accepts any string',
+      code: 'function setLabel(label?: string) {} setLabel("Save changes");',
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
+      errors: defaultError,
+    },
+    {
+      name: 'requires translation when the union has no string members',
+      code: 'function setCount(count?: number | null) {} setCount("Save changes");',
+      options: [{ useTsTypes: true }],
+      languageOptions: strictNullChecks,
+      errors: defaultError,
     },
     {
       name: 'handles type system error gracefully',
