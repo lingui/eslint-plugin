@@ -132,6 +132,16 @@ function isAsConstAssertion(node: TSESTree.Node): boolean {
   return false
 }
 
+// Union members that can never hold a string, such as the `undefined` an
+// optional prop or parameter adds, or the `number` in `number | "static"`.
+const NON_STRING_TYPE_FLAGS =
+  TypeFlags.Undefined | TypeFlags.Null | TypeFlags.NumberLike | TypeFlags.BooleanLike
+
+function isStringLiteralUnion(unionType: UnionType): boolean {
+  const stringMembers = unionType.types.filter((t) => !(t.flags & NON_STRING_TYPE_FLAGS))
+  return stringMembers.length > 0 && stringMembers.every((t) => t.isStringLiteral())
+}
+
 function isStringLiteralFromUnionType(
   node: TSESTree.Node,
   tsService: ParserServicesWithTypeInformation,
@@ -141,11 +151,10 @@ function isStringLiteralFromUnionType(
     const nodeTsNode = tsService.esTreeNodeToTSNodeMap.get(node)
 
     const isStringLiteralType = (type: Type): boolean => {
-      if (type.flags & TypeFlags.Union) {
-        const unionType = type as UnionType
-        return unionType.types.every((t) => t.flags & TypeFlags.StringLiteral)
+      if (type.isUnion()) {
+        return isStringLiteralUnion(type)
       }
-      return !!(type.flags & TypeFlags.StringLiteral)
+      return type.isStringLiteral()
     }
 
     // For arguments, check parameter type first
@@ -163,9 +172,8 @@ function isStringLiteralFromUnionType(
         const paramType = checker.getTypeAtLocation(param.valueDeclaration)
 
         // For function parameters, we ONLY accept union types of string literals
-        if (paramType.flags & TypeFlags.Union) {
-          const unionType = paramType as UnionType
-          return unionType.types.every((t) => t.flags & TypeFlags.StringLiteral)
+        if (paramType.isUnion()) {
+          return isStringLiteralUnion(paramType)
         }
       }
       // If we're here, it's a function call argument that didn't match our criteria
