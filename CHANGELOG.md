@@ -1,5 +1,16 @@
 # Change Log
 
+## [](https://github.com/lingui/eslint-plugin/compare/0.16.0...null) (2026-12-11)
+
+### Features
+
+- **no-expression-in-message:** recommend named placeholders in the error message ([#156](https://github.com/lingui/eslint-plugin/issues/156)) ([c3523e5](https://github.com/lingui/eslint-plugin/commit/c3523e55c052ddecf1995c52cdf7cd747e254ca9))
+
+### Bug Fixes
+
+- **no-single-variables-to-translate:** count text inside ICU macro props ([#157](https://github.com/lingui/eslint-plugin/issues/157)) ([3428861](https://github.com/lingui/eslint-plugin/commit/3428861b1df37d0341c7867695fb45d5b73c5ed4))
+- **no-unlocalized-strings:** exempt literal unions that also allow undefined, null, numbers, or booleans ([#163](https://github.com/lingui/eslint-plugin/issues/163)) ([2c53de3](https://github.com/lingui/eslint-plugin/commit/2c53de384fdc0dcbf55d36a5b94828dc9e6c4776))
+
 ## [](https://github.com/lingui/eslint-plugin/compare/0.15.0...null) (2026-09-17)
 
 ### Features
