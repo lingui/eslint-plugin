@@ -132,13 +132,14 @@ function isAsConstAssertion(node: TSESTree.Node): boolean {
   return false
 }
 
-// Union members that can never hold a string, such as the `undefined` an
-// optional prop or parameter adds, or the `number` in `number | "static"`.
-const NON_STRING_TYPE_FLAGS =
-  TypeFlags.Undefined | TypeFlags.Null | TypeFlags.NumberLike | TypeFlags.BooleanLike
-
 function isStringLiteralUnion(unionType: UnionType): boolean {
-  const stringMembers = unionType.types.filter((t) => !(t.flags & NON_STRING_TYPE_FLAGS))
+  // Union members that can never hold a string, such as the `undefined` an
+  // optional prop or parameter adds, or the `number` in `number | "static"`.
+  // Read here rather than at module load: TypeScript 7's `typescript` entry
+  // point has no TypeFlags, and that must not stop the plugin from loading.
+  const nonStringFlags =
+    TypeFlags.Undefined | TypeFlags.Null | TypeFlags.NumberLike | TypeFlags.BooleanLike
+  const stringMembers = unionType.types.filter((t) => !(t.flags & nonStringFlags))
   return stringMembers.length > 0 && stringMembers.every((t) => t.isStringLiteral())
 }
 

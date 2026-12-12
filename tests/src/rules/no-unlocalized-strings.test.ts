@@ -691,3 +691,15 @@ describe('Default ignore regex', () => {
     expect(new RegExp(regex).test(input)).toBe(expected)
   })
 })
+
+// TypeScript 7's `typescript` entry point exports only `version` and
+// `versionMajorMinor`, without the compiler API. The rule must still load, so
+// projects that don't use type information can keep using the plugin.
+describe('Loading without the TypeScript compiler API', () => {
+  test('loads when `typescript` has no TypeFlags', () => {
+    jest.isolateModules(() => {
+      jest.doMock('typescript', () => ({ version: '7.0.2', versionMajorMinor: '7.0' }))
+      expect(() => require('../../../src/rules/no-unlocalized-strings')).not.toThrow()
+    })
+  })
+})
