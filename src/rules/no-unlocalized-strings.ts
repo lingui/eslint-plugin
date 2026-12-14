@@ -135,8 +135,7 @@ function isAsConstAssertion(node: TSESTree.Node): boolean {
 function isStringLiteralUnion(unionType: UnionType): boolean {
   // Union members that can never hold a string, such as the `undefined` an
   // optional prop or parameter adds, or the `number` in `number | "static"`.
-  // Read here rather than at module load: TypeScript 7's `typescript` entry
-  // point has no TypeFlags, and that must not stop the plugin from loading.
+  // Read here, not at module load: TypeScript 7's `typescript` has no TypeFlags.
   const nonStringFlags =
     TypeFlags.Undefined | TypeFlags.Null | TypeFlags.NumberLike | TypeFlags.BooleanLike
   const stringMembers = unionType.types.filter((t) => !(t.flags & nonStringFlags))

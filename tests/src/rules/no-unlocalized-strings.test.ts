@@ -692,9 +692,6 @@ describe('Default ignore regex', () => {
   })
 })
 
-// TypeScript 7's `typescript` entry point exports only `version` and
-// `versionMajorMinor`, without the compiler API. The rule must still load, so
-// projects that don't use type information can keep using the plugin.
 describe('Loading without the TypeScript compiler API', () => {
   test('loads when `typescript` has no TypeFlags', () => {
     jest.isolateModules(() => {
