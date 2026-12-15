@@ -691,3 +691,12 @@ describe('Default ignore regex', () => {
     expect(new RegExp(regex).test(input)).toBe(expected)
   })
 })
+
+describe('Loading without the TypeScript compiler API', () => {
+  test('loads when `typescript` has no TypeFlags', () => {
+    jest.isolateModules(() => {
+      jest.doMock('typescript', () => ({ version: '7.0.2', versionMajorMinor: '7.0' }))
+      expect(() => require('../../../src/rules/no-unlocalized-strings')).not.toThrow()
+    })
+  })
+})
