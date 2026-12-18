@@ -1,5 +1,11 @@
 # Change Log
 
+## [](https://github.com/lingui/eslint-plugin/compare/0.17.0...null) (2026-12-18)
+
+### Bug Fixes
+
+- **no-unlocalized-strings:** don't read TypeFlags when the plugin loads ([#164](https://github.com/lingui/eslint-plugin/issues/164)) ([0d597e9](https://github.com/lingui/eslint-plugin/commit/0d597e98a6effeb999d6eb31e0228353ee09dbf5))
+
 ## [](https://github.com/lingui/eslint-plugin/compare/0.16.0...null) (2026-12-11)
 
 ### Features
